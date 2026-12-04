@@ -62,6 +62,13 @@ def get_recent_messages(limit: int = 30):
     return rows
 
 
+def clear_saved_history():
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("DELETE FROM messages")
+    conn.commit()
+    conn.close()
+
+
 def build_history_csv(rows) -> bytes:
     lines = ["id,provider,model,role,created_at,content"]
     for msg_id, prov, mdl, r, txt, ts in reversed(rows):
@@ -139,6 +146,11 @@ with st.sidebar:
                 mime="text/csv",
                 use_container_width=True,
             )
+            confirm_delete = st.checkbox("Xác nhận xóa lịch sử đã lưu / 確認清空")
+            if st.button("🗑️ Xóa lịch sử đã lưu", disabled=not confirm_delete, use_container_width=True):
+                clear_saved_history()
+                st.success("Đã xóa toàn bộ lịch sử đã lưu.")
+                st.rerun()
             st.divider()
             for msg_id, prov, mdl, r, txt, ts in reversed(history_rows):
                 who = "👤 User" if r == "user" else f"🤖 {prov} ({mdl})"
